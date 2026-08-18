@@ -24,10 +24,25 @@ class InputWrapper extends Component {
              * Checks if values are out of sync
              */
             if (type === 'checkbox' || type === 'radio') {
-                if (this.inputNode.checked === checked) {
+                const expectedValue =
+                    checked !== undefined ? checked : this.inputNode.defaultChecked;
+
+                if (this.inputNode.checked === expectedValue) {
                     return;
                 }
-            } else if (this.inputNode.value === value) {
+            } else if (value !== undefined) {
+                if (this.inputNode.value === value) {
+                    return;
+                }
+            } else if (type === 'select-one') {
+                const option =
+                    this.inputNode.querySelector('option[selected]') ||
+                    this.inputNode.options[0];
+
+                if (!option || this.inputNode.value === option.value) {
+                    return;
+                }
+            } else if (this.inputNode.value === this.inputNode.defaultValue) {
                 return;
             }
 
@@ -65,8 +80,6 @@ class InputWrapper extends Component {
             ...props
         } = this.props;
 
-        const value = this.props.value;
-        const checked = this.props.checked;
         const onChange = this.props.onChange;
 
         return (
@@ -76,7 +89,6 @@ class InputWrapper extends Component {
                         input &&
                         (typeof onEarlyInput === 'function' ||
                             typeof onChange === 'function') &&
-                        (value !== undefined || checked !== undefined) &&
                         this.inputNode === undefined
                     ) {
                         this.inputNode = input;
